@@ -1,0 +1,38 @@
+services:
+
+  # ── Django: full-featured web framework ─────────────────────
+  # Handles: ORM + migrations, Admin UI, Template rendering, REST API
+  django:
+    build: ./django_app
+    container_name: bookstore_django
+    ports:
+      - "8000:8000"        # http://localhost:8000       → HTML book list
+                           # http://localhost:8000/api/books/ → REST JSON
+                           # http://localhost:8000/admin/ → Django Admin
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=local-dev-secret-change-in-production
+    volumes:
+      - django_data:/app/data   # Only persist the SQLite DB subfolder
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/books/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI: async microservice ──────────────────────────────
+  # Handles: recommendation logic, calls Django's REST API
+  fastapi:
+    build: ./fastapi_app
+    container_name: bookstore_fastapi
+    ports:
+      - "8001:8001"        # http://localhost:8001/docs     → Swagger UI
+                           # http://localhost:8001/recommend → POST endpoint
+    environment:
+      - DJANGO_API_URL=http://django:8000/api
+    depends_on:
+      django:
+        condition: service_healthy
+
+volumes:
+  django_data:

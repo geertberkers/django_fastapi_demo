@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookstore — Django</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Georgia', serif; background: #faf8f5; color: #2c2c2c; min-height: 100vh; }
+        header { background: #1a1a2e; color: #e8d5b7; padding: 2rem 3rem; border-bottom: 4px solid #c9a84c; }
+        header h1 { font-size: 2rem; letter-spacing: 2px; }
+        header p { margin-top: 0.5rem; color: #a89070; font-style: italic; }
+        .badge { display: inline-block; background: #2d6a4f; color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; font-family: monospace; margin-left: 12px; vertical-align: middle; letter-spacing: 1px; }
+        .container { max-width: 960px; margin: 2rem auto; padding: 0 2rem; }
+        .api-note { background: #e8f4f8; border-left: 4px solid #2196f3; padding: 1rem 1.5rem; margin-bottom: 2rem; border-radius: 0 8px 8px 0; font-size: 0.9rem; }
+        .api-note code { background: #d0e8f5; padding: 2px 6px; border-radius: 3px; font-size: 0.85rem; }
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .book-card { background: #fff; border: 1px solid #e0d8cc; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s; }
+        .book-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+        .book-title { font-size: 1.1rem; font-weight: bold; color: #1a1a2e; margin-bottom: 0.3rem; }
+        .book-author { color: #666; font-style: italic; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .book-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+        .tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; background: #f0ebe3; color: #555; border: 1px solid #d8cfc3; }
+        .tag.available { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .tag.unavailable { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        .book-desc { font-size: 0.85rem; color: #777; line-height: 1.5; }
+        footer { text-align: center; padding: 2rem; color: #999; font-size: 0.8rem; margin-top: 3rem; border-top: 1px solid #e0d8cc; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>📚 The Bookstore <span class="badge">Django</span></h1>
+        <p>Server-rendered HTML — the classic Django way</p>
+    </header>
+    <div class="container">
+        <div class="api-note">
+            <strong>🔌 REST API also available:</strong> This page is Django's template-rendered view.
+            The same data is exposed as JSON at <code>/api/books/</code> — try it in your browser or with curl!
+        </div>
+        <div class="books-grid">
+            {% for book in books %}
+            <div class="book-card">
+                <div class="book-title">{{ book.title }}</div>
+                <div class="book-author">{{ book.author }}</div>
+                <div class="book-meta">
+                    <span class="tag">{{ book.genre }}</span>
+                    <span class="tag">{{ book.published_year }}</span>
+                    <span class="tag {% if book.available %}available{% else %}unavailable{% endif %}">
+                        {% if book.available %}✓ Available{% else %}✗ Checked out{% endif %}
+                    </span>
+                </div>
+                <div class="book-desc">{{ book.description }}</div>
+            </div>
+            {% empty %}
+            <p>No books found. Run <code>python manage.py seed_books</code> to add sample data.</p>
+            {% endfor %}
+        </div>
+    </div>
+    <footer>Django Bookstore — Port 8000 | FastAPI Recommendations → Port 8001</footer>
+</body>
+</html>
