@@ -12,5 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 RUN mkdir -p /app/data
 
-# Run migrations and seed data, then start Gunicorn
+# Collect static files at build time so WhiteNoise can serve them
+RUN python manage.py collectstatic --noinput
+
 CMD ["sh", "-c", "python manage.py migrate && python manage.py seed_books && gunicorn bookstore.wsgi:application --bind 0.0.0.0:8000 --workers 2"]
